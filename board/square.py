@@ -17,6 +17,11 @@ class Square:
         if self.has_piece():
             return self.piece.__class__ != Corpse
         return False
+        
+    def has_ennemy_piece(self, piece): # Check if the square has an ennemy piece
+        if self.has_real_piece():
+            return self.piece.color != piece.color
+        return False
     
     def has_corpse(self): # Check if the square has a corpse
         if self.has_piece():

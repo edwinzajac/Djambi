@@ -194,13 +194,15 @@ class Board:
         """
         listOfNeighborPiecesPos = []
         
+        current_piece = self.squares[row][col].piece
+        
         for incr in [-1, 1]:
             new_pos1 = row + incr, col
             new_pos2 = row       , col + incr
             
             for new_pos in [new_pos1, new_pos2]:
                 
-                if Square.in_board(new_pos[0], new_pos[1]) and self.squares[new_pos[0]][new_pos[1]].has_real_piece():
+                if Square.in_board(new_pos[0], new_pos[1]) and self.squares[new_pos[0]][new_pos[1]].has_ennemy_piece(current_piece):
                     
                     listOfNeighborPiecesPos.append(new_pos)
                     
