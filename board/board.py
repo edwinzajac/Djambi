@@ -152,10 +152,6 @@ class Board:
                     
                     self.squares[abs(row-2)][col] = Square(abs(row-2), col, Necromobile( color, (abs(row-2),col) ) ) # row = 2 or 6
 
-            logger.debug("Test Corpses added")
-            self.squares[5][5] = Square(5,5,Corpse())
-            self.squares[1][5] = Square(1,5,Corpse())
-
     def reinitialise_moves(self):
         '''
             Reset the possible moves to None
