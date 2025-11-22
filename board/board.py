@@ -209,6 +209,7 @@ class Board:
         return listOfNeighborPiecesPos
 
     def calculate_possible_moves_phase1(self, piece, pos):
+    
         """Return the list of possible_moves for phase 1 considering the current board
         with pieceName at the selected position
 
