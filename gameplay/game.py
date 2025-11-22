@@ -1,3 +1,4 @@
+import copy
 import pygame
 import logging
 
@@ -19,8 +20,33 @@ class Game:
         
         self.board = Board(player_list)
         self.dragger = Dragger()
+        # Track current player index for turn management
+        self.current_player_index = 0
+        logger.info(f"Current player: {self.current_player}")
     
         logger.info(f"Game Created")
+        
+        # Font for displaying turn info
+        pygame.font.init()
+        self.font = pygame.font.SysFont('monospace', 20, bold=True)
+        self.small_font = pygame.font.SysFont('monospace', 14)
+        self.messages = []
+        
+        # History for undo
+        self.history = []
+
+    @property
+    def current_player(self):
+        return self.board.player_list[self.current_player_index]
+
+    def next_player(self):
+        """Advance to the next player in the player_list."""
+        self.current_player_index = (self.current_player_index + 1) % len(self.board.player_list)
+        logger.info(f"Next player: {self.current_player}")
+
+    def can_play_color(self, color):
+        """Return True if the given color matches the current player's color."""
+        return color == self.current_player.color
 
    
     def show_bg(self, surface):
@@ -82,7 +108,12 @@ class Game:
         if dragged_piece is not None:   
             img = pygame.image.load(dragged_piece.texture)
             img = pygame.transform.smoothscale(img, (SQSIZE,SQSIZE))
-            img_center = self.dragger.mouseX, self.dragger.mouseY
+            
+            # Clamp mouse position to keep piece visible within the window
+            clamped_x = max(0, min(self.dragger.mouseX, WIDTH + MARGIN + 200))
+            clamped_y = max(0, min(self.dragger.mouseY, HEIGHT + MARGIN))
+            
+            img_center = clamped_x, clamped_y
             dragged_piece.texture_rect = img.get_rect(center = img_center)
             surface.blit(img, dragged_piece.texture_rect)
     
@@ -97,6 +128,71 @@ class Game:
                     color = POSSIBLE_MOVE_COLOR 
                     circle_center = col * SQSIZE + SQSIZE//2 + MARGIN//2, row * SQSIZE + SQSIZE//2 + MARGIN//2
                     pygame.draw.circle(surface, color, circle_center, SQSIZE//10)
-                    
-                      
-                    
+
+    def log_message(self, message):
+        """Add a message to the game log."""
+        self.messages.append(message)
+        if len(self.messages) > 15:  # Keep last 15 messages
+            self.messages.pop(0)
+
+    def draw_sidebar(self, surface):
+        """Draw the sidebar with game info and logs."""
+        # Sidebar background
+        sidebar_rect = (WIDTH + MARGIN, 0, SIDEBAR_WIDTH, HEIGHT + MARGIN)
+        pygame.draw.rect(surface, (40, 40, 40), sidebar_rect)
+        
+        # Turn Info
+        turn_text = f"Turn: {self.current_player.name}"
+        color_text = f"Color: {self.current_player.color}"
+        
+        turn_surface = self.font.render(turn_text, True, (255, 255, 255))
+        color_surface = self.font.render(color_text, True, (255, 255, 255))
+        
+        surface.blit(turn_surface, (WIDTH + MARGIN + 10, 20))
+        surface.blit(color_surface, (WIDTH + MARGIN + 10, 50))
+        
+        # Undo Instruction
+        undo_text = "Press Z to Undo"
+        undo_surface = self.small_font.render(undo_text, True, (150, 150, 150))
+        surface.blit(undo_surface, (WIDTH + MARGIN + 10, 80))
+
+        # Logs
+        y_offset = 120
+        log_title = self.font.render("Game Log:", True, (200, 200, 200))
+        surface.blit(log_title, (WIDTH + MARGIN + 10, y_offset))
+        y_offset += 30
+        
+        for msg in self.messages[-15:]:
+            msg_surface = self.small_font.render(msg, True, (180, 180, 180))
+            surface.blit(msg_surface, (WIDTH + MARGIN + 10, y_offset))
+            y_offset += 20
+
+    def save_snapshot(self):
+        """Save the current game state to history."""
+        snapshot = {
+            'board': copy.deepcopy(self.board),
+            'current_player_index': self.current_player_index
+        }
+        self.history.append(snapshot)
+        
+        #Limit history to 50 moves
+        if len(self.history) > 50:
+            self.history.pop(0)
+        logger.debug("Game state saved.")
+
+    def undo(self):
+        """Restore the previous game state."""
+        if not self.history:
+            self.log_message("Nothing to undo!")
+            return
+
+        snapshot = self.history.pop()
+        self.board = snapshot['board']
+        self.current_player_index = snapshot['current_player_index']
+        
+        # We need to make sure the dragger doesn't hold a reference to a piece from the old board
+        self.dragger.piece = None
+        self.dragger.dragging = False
+        
+        self.log_message("Undo performed.")
+        logger.info("Undo performed.")

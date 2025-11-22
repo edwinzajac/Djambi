@@ -20,26 +20,19 @@ class Square:
         
     def has_ennemy_piece(self, piece): # Check if the square has an ennemy piece
         if self.has_real_piece():
-            return self.piece.color != piece.color
+            return self.piece.color != piece.color and not self.has_corpse()
         return False
     
     def has_corpse(self): # Check if the square has a corpse
         if self.has_piece():
             return self.piece.__class__ == Corpse
         return False
-    
-    def has_rival_piece(self,piece):
-        '''
-            Compare la couleur de la pièce avec celle 
-        '''
-        return self.piece.color != piece.color and self.piece.__class__ != Corpse 
          
-    
-    
     @staticmethod
     def in_board(*args):
         '''
-        Vérifie que l'objet Square est bien dans le board
+        Check if the given coordinates are inside the board
+        Return True if all arguments are between 0 and 8 included, else False
         '''
         
         for arg in args:

@@ -169,7 +169,7 @@ class Board:
     def get_possible_moves(self, piece, row, col):
         
         '''
-            Renvoie la liste des mouvements possibles en étoile ie dans toutes les directions
+            Return the possible moves of the piece at (row,col) depending on the current turn phase
         '''
         
         #Reset des possible moves
@@ -210,7 +210,8 @@ class Board:
 
     def calculate_possible_moves_phase1(self, piece, pos):
     
-        """Return the list of possible_moves for phase 1 considering the current board
+        """
+        Return the list of possible_moves for phase 1 considering the current board
         with pieceName at the selected position
 
         :piece: Piece instance 
@@ -243,6 +244,7 @@ class Board:
         return listOfPossibleMoves
 
     def availableDestination(self,square,piece):
+    
         """Return if pos is a valid destination for piece
 
         :square: Square instance
@@ -258,11 +260,12 @@ class Board:
             elif piece.__class__ == Necromobile:
                 return square.has_corpse()
             else:
-                return square.has_rival_piece(piece) 
+                return square.has_ennemy_piece(piece) 
         else:
             return True
     
     def calculate_possible_moves_phase2(self):
+    
         """Return the list of possible_moves for phase 2 considering the current board
         with pieceName at the selected position
 
@@ -392,8 +395,6 @@ class Board:
             
             logger.debug(f"Not possible move for {piece} to {row, col} in second_phase_move")
                 
-
-    
     def move_piece(self, piece, row, col):
         '''
         Do a turn of the game by moving the piece from its position to (row,col) when it is a possible move depending on the current turn phase

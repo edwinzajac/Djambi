@@ -7,6 +7,7 @@ import json
 WIDTH = 630
 HEIGHT = WIDTH # Must be a multiple of 9 for prettier game interface
 MARGIN = WIDTH//10
+SIDEBAR_WIDTH = 250
 
 # Board dimensions
 

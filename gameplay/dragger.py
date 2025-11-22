@@ -35,13 +35,20 @@ class Dragger:
         self.dragging = False
         
     def update_blit(self,surface):
+        if self.piece is None:
+            return
+            
         texture = self.piece.texture
         
         img = pygame.image.load(texture)
         
         img = pygame.transform.smoothscale(img,(1.3*SQSIZE,1.3*SQSIZE))
 
-        img_center = (self.mouseX , self.mouseY)
+        # Clamp mouse position to keep piece visible within the window
+        clamped_x = max(0, min(self.mouseX, WIDTH + MARGIN + 200))
+        clamped_y = max(0, min(self.mouseY, HEIGHT + MARGIN))
+        
+        img_center = (clamped_x, clamped_y)
         self.piece.texture_rect = img.get_rect(center = img_center)
         
         surface.blit(img,self.piece.texture_rect)
