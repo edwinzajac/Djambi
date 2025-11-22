@@ -6,6 +6,8 @@
 
 **Djambi** is a turn-based strategy board game, also called the Machiavelli Chess Game. It has been implemented with Pygame and Python and official rules can be found on [Wikipedia](https://en.wikipedia.org/wiki/Djambi).
 
+![Djambi Game](assets/images/others/Djambi_Example.png)
+
 ### Game Features
 
 - **4-Player Gameplay**
