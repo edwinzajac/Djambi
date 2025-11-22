@@ -214,7 +214,7 @@ main.mainloop()
 # - Adapter le drag (ou alors l'enlever? - bug quand on drag hors de la fenêtre)
 # - Un système de tour par tour (avec un bouton "Fin de tour")
 # - Bonus de l'héritier et possibilité de le manger avec des pièces autres que le militant (+ coup supplémentaire pour la pièce pour quitter éventuellement la place centrale)
-# - Gérer la présence de cadavres sur le throne
+# - Gérer la présence de cadavres sur le throne.
 #- Test de victoire en fonction des cadavres + création de l'attribut zombie -> cf (https://fr.wikipedia.org/wiki/Djambi -> But du jeu / Mort par encerclement)
 # - Changement des couleurs des pièces quand l'héritier est mort
 # - Fonctionnalité IA
