@@ -11,12 +11,19 @@ logger = logging.getLogger(__name__)
 
 class Game:
 
-    def __init__(self):
-        player1 = Player("Edwin", "purple", 0)
-        player2 = Player("Arthur", "red", 1)
-        player3 = Player("Xavier", "yellow", 2)
-        player4 = Player("Un random", "blue", 3)
-        player_list = [player1,player2,player3,player4]
+    def __init__(self, player_data=None):
+        if player_data is None:
+            # Default players if none provided
+            player1 = Player("Player 1", "Purple", 0)
+            player2 = Player("Player 2", "Red", 1)
+            player3 = Player("Player 3", "Yellow", 2)
+            player4 = Player("Player 4", "Blue", 3)
+            player_list = [player1, player2, player3, player4]
+        else:
+            # Create players from setup data
+            player_list = []
+            for i, (name, color) in enumerate(player_data):
+                player_list.append(Player(name, color, i))
         
         self.board = Board(player_list)
         self.dragger = Dragger()

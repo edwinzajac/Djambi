@@ -5,6 +5,7 @@ import numpy as np
 
 from config.const import *
 from gameplay.game import Game
+from gameplay.setup import PlayerSetup
 
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
@@ -16,7 +17,16 @@ class Main:
         self.screen = pygame.display.set_mode((WIDTH+MARGIN+SIDEBAR_WIDTH, HEIGHT+MARGIN))
         self.screen.fill(BG_COLOR)
         pygame.display.set_caption('DJAMBIIIIITITOO')
-        self.game = Game()
+        
+        # Setup players
+        setup = PlayerSetup()
+        player_data = setup.get_player_input(self.screen)
+        
+        if player_data is None:
+            logger.info("Player setup cancelled")
+            quit()
+        
+        self.game = Game(player_data)
 
     def mainloop(self):
         
