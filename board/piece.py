@@ -28,7 +28,7 @@ class Piece:
             )
         else:
             self.texture = os.path.join(
-                f'{self.piecesDirectory}/blank/corpse.svg'
+                f'{self.piecesDirectory}/Blank/corpse.svg'
             )
         
     def add_moves(self, move):
@@ -41,7 +41,7 @@ class Militant(Piece):
     
     def __init__(self, color, initial_pos):
         
-       self.dir = -1 if color == 'blanc' else 1
+       self.dir = -1
        super().__init__(name='Militant', color=color, value=1, initial_pos=initial_pos) 
        self.range = 2
        
@@ -49,35 +49,35 @@ class Assassin(Piece):
     
     def __init__(self, color, initial_pos):
         
-        self.dir = -1 if color == 'blanc' else 1
+        self.dir = -1
         super().__init__(name='Assassin', color=color, value=3, initial_pos=initial_pos) 
         
 class Reporter(Piece):
     
     def __init__(self, color, initial_pos):
         
-        self.dir = -1 if color == 'blanc' else 1
+        self.dir = -1
         super().__init__(name='Reporter', color=color, value=5, initial_pos=initial_pos)
         
 class Diplomat(Piece):
     
     def __init__(self, color, initial_pos):
         
-        self.dir = -1 if color == 'blanc' else 1
+        self.dir = -1
         super().__init__(name='Diplomat', color=color, value=4, initial_pos=initial_pos)
         
 class Necromobile(Piece):
     
     def __init__(self, color, initial_pos):
         
-        self.dir = -1 if color == 'blanc' else 1
+        self.dir = -1
         super().__init__(name='Necromobile', color=color, value=9, initial_pos=initial_pos)
         
 class Chief(Piece):
     
     def __init__(self, color, initial_pos):
         
-        self.dir = -1 if color == 'blanc' else 1
+        self.dir = -1
         super().__init__(name='Chief', color=color, value=80, initial_pos=initial_pos)
 
 class Corpse(Piece):

@@ -26,10 +26,10 @@ with open("config/colors.json","r") as colorsJson:
     BG_COLOR = colorsDict["background"]
     DEAD_COLOR = colorsDict["dead"]
     THRONE_BG_COLOR = colorsDict["throne"]["background"]
-    P1_COLOR = colorsDict["pieces"]["red"]
-    P2_COLOR = colorsDict["pieces"]["blue"]
-    P3_COLOR = colorsDict["pieces"]["yellow"]
-    P4_COLOR = colorsDict["pieces"]["green"]
+    P1_COLOR = colorsDict["pieces"]["Red"]
+    P2_COLOR = colorsDict["pieces"]["Blue"]
+    P3_COLOR = colorsDict["pieces"]["Yellow"]
+    P4_COLOR = colorsDict["pieces"]["Green"]
 
 # IMAGES
-THRONE_IMG_PATH = "assets/pieces/black/crown.svg"
+THRONE_IMG_PATH = "assets/pieces/Black/crown.svg"
