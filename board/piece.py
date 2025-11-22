@@ -11,7 +11,7 @@ class Piece:
     def __init__(self, name, color, value, initial_pos = None, texture = None, texture_rect = None):
         self.name = name
         self.color = color
-        value_sign = 1 if color == 'white' else -1
+        value_sign = 1
         self.value = value * value_sign
         self.texture = texture
         self.set_textures()
