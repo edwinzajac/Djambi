@@ -1,0 +1,7 @@
+numpy
+pygame
+pygame-menu
+# Optional/experimental RL dependencies
+gym
+stable-baselines3[extra]
+torch
