@@ -91,6 +91,8 @@ class Main:
                     # Helper to check whether a piece belongs to current player
                     def is_current_player_piece(p):
                         return p is not None and getattr(p, 'color', None) == current_player.color
+                    def is_bonus_piece(p):
+                        return not board.bonus_move_active or p is board.bonus_move_piece
                     
                     # Either it is a piece and no piece has been clicked just before
                     if square_has_piece and not has_clicked_piece:
@@ -99,6 +101,8 @@ class Main:
                         if not is_current_player_piece(piece):
                             logger.info(f"Ignored click on {piece} - not current player's piece ({current_player.color})")
                             game.log_message(f"Wait for {current_player.color} turn")
+                        elif not is_bonus_piece(piece):
+                            game.log_message("Bonus move: move the capturing piece")
                         else:
                             logger.info(f"Piece clicked: {piece} in main loop, condition 1")
                             dragger.save_initial(event.pos)
@@ -120,13 +124,19 @@ class Main:
                             game.log_message(f"Wait for {current_player.color} turn")
                         else:
                             piece = board.squares[clicked_row][clicked_col].piece
+                            if not is_bonus_piece(piece):
+                                game.log_message("Bonus move: move the capturing piece")
+                                continue
                             logger.info(f"Piece clicked: {piece} in main loop, condition 2")
                             # Only proceed if target is a valid possible move
                             if board.squares[clicked_row][clicked_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, clicked_row, clicked_col)
+                                if board.bonus_move_just_granted:
+                                    game.log_message("Bonus move: move the capturing piece")
+                                    board.bonus_move_just_granted = False
                                 # If after the move we are back to first phase, the turn ended -> next player
-                                if board.first_phase:
+                                if board.first_phase and not board.bonus_move_active:
                                     game.next_player()
                                     game.log_message(f"Turn: {game.current_player.name}")
                             else:
@@ -148,8 +158,11 @@ class Main:
                             if board.squares[clicked_row][clicked_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, clicked_row, clicked_col)
+                                if board.bonus_move_just_granted:
+                                    game.log_message("Bonus move: move the capturing piece")
+                                    board.bonus_move_just_granted = False
                                 # If after the move we are back to first phase, the turn ended -> next player
-                                if board.first_phase:
+                                if board.first_phase and not board.bonus_move_active:
                                     game.next_player()
                                     game.log_message(f"Turn: {game.current_player.name}")
                             else:
@@ -184,7 +197,10 @@ class Main:
                             if board.clicked_piece and board.squares[released_row][released_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, released_row, released_col)
-                                if board.first_phase:
+                                if board.bonus_move_just_granted:
+                                    game.log_message("Bonus move: move the capturing piece")
+                                    board.bonus_move_just_granted = False
+                                if board.first_phase and not board.bonus_move_active:
                                     game.next_player()
                                     game.log_message(f"Turn: {game.current_player.name}")
                                 # After move completes, clear the selection and possible moves

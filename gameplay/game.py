@@ -47,7 +47,14 @@ class Game:
         return self.board.player_list[self.current_player_index]
 
     def next_player(self):
-        """Advance to the next player in the player_list."""
+        """Advance to the next player, handling double turn if needed."""
+        board = self.board
+        # If double turn is pending and current player matches, do not advance
+        if board.double_turn_pending and self.current_player.color == board.double_turn_color:
+            board.double_turn_pending = False
+            self.log_message(f"Double turn for {self.current_player.name}!")
+            logger.info(f"Double turn for {self.current_player}")
+            return
         self.current_player_index = (self.current_player_index + 1) % len(self.board.player_list)
         logger.info(f"Next player: {self.current_player}")
 
@@ -151,12 +158,18 @@ class Game:
         # Turn Info
         turn_text = f"Turn: {self.current_player.name}"
         color_text = f"Color: {self.current_player.color}"
-        
+        y = 20
         turn_surface = self.font.render(turn_text, True, (255, 255, 255))
         color_surface = self.font.render(color_text, True, (255, 255, 255))
-        
-        surface.blit(turn_surface, (WIDTH + MARGIN + 10, 20))
-        surface.blit(color_surface, (WIDTH + MARGIN + 10, 50))
+        surface.blit(turn_surface, (WIDTH + MARGIN + 10, y))
+        y += 30
+        surface.blit(color_surface, (WIDTH + MARGIN + 10, y))
+        y += 30
+        # Double turn indicator
+        if self.board.double_turn_pending and self.current_player.color == self.board.double_turn_color:
+            double_surface = self.font.render("Double tour !", True, (255, 215, 0))
+            surface.blit(double_surface, (WIDTH + MARGIN + 10, y))
+            y += 30
         
         # Undo Instruction
         undo_text = "Press Z to Undo"

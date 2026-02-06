@@ -19,6 +19,8 @@ class Board:
         
         self.first_phase = True # If True, this is the phase where we want to move the selected piece to a new position, If False (the second phase), we want to use the piece effect
         self.target_square_piece = None # in order to save the last moved piece
+        self.double_turn_color = None
+        self.double_turn_pending = False
         
     def _create(self):
         '''
@@ -248,6 +250,8 @@ class Board:
         :returns: bool 
 
         """
+
+
         if square.row==ROWS//2 and square.col==ROWS//2:
             return piece.__class__== Chief
         elif square.has_piece():
@@ -296,6 +300,10 @@ class Board:
           
         # Checks if it is a possible move
         if self.squares[row][col].is_possible_move:
+            # Check if a Chief is moving to the center
+            if isinstance(piece, Chief) and row == ROWS // 2 and col == COLS // 2:
+                self.double_turn_color = piece.color
+                self.double_turn_pending = True
             
             if self.squares[row][col].has_piece(): # Target has a piece (real piece or corpse)
                                
@@ -348,6 +356,8 @@ class Board:
                     
                 # No need for a second phase      
                 self.first_phase = True   
+
+
             
         else: # Move not possible
             
@@ -367,6 +377,11 @@ class Board:
         if self.squares[row][col].is_possible_move:
             
             if piece.__class__ == Militant or piece.__class__ == Chief or piece.__class__ == Necromobile:
+
+                if isinstance(self.target_square_piece, Chief):
+                    self.bonus_move_active = True
+                    self.bonus_move_piece = piece
+                    self.bonus_move_just_granted = True
         
                 # Add a Corpse to the target square
                 self.squares[row][col].piece = Corpse()
