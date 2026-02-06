@@ -1,3 +1,7 @@
+    def is_throne_occupied_by_corpse(self):
+        """Retourne True si la case centrale (trône) est occupée par un cadavre."""
+        throne = self.squares[ROWS//2][COLS//2]
+        return throne.has_corpse()
 from itertools import product
 import logging
 from config.const import *
@@ -296,6 +300,8 @@ class Board:
           
         # Checks if it is a possible move
         if self.squares[row][col].is_possible_move:
+            # Interdire tout dépôt de cadavre sur le trône (case centrale)
+            throne_row, throne_col = ROWS // 2, COLS // 2
             
             if self.squares[row][col].has_piece(): # Target has a piece (real piece or corpse)
                                
@@ -329,23 +335,19 @@ class Board:
             logger.info(f"{piece} moved from {prev_row, prev_col} to {row,col}")
             
             ## Special cases for Assassin and Reporter
-            if piece.__class__== Assassin: 
-
-                # Addind a Corpse to the previous Assassin position
-                self.squares[prev_row][prev_col].piece = Corpse() 
-                logger.debug(f"Corpse positionned at {prev_row, prev_col} for Assassin")
-                
+            if piece.__class__== Assassin:
+                # Addind a Corpse to the previous Assassin position, sauf si c'est le trône
+                if not (prev_row == throne_row and prev_col == throne_col):
+                    self.squares[prev_row][prev_col].piece = Corpse()
+                    logger.debug(f"Corpse positionned at {prev_row, prev_col} for Assassin")
                 # No need for a second phase      
                 self.first_phase = True   
-            
             elif piece.__class__ == Reporter:
-
-                # Each neighbor real piece (not corpse) becomes a Corpse
+                # Chaque pièce voisine devient un cadavre, sauf si c'est le trône
                 for pos in self.get_neighbor_piece_pos_for_reporter(row, col):
-                
-                    self.squares[pos[0]][pos[1]].piece = Corpse()
-                    logger.debug(f"Corpse positionned at {pos[0], pos[1]} for Reporter")
-                    
+                    if not (pos[0] == throne_row and pos[1] == throne_col):
+                        self.squares[pos[0]][pos[1]].piece = Corpse()
+                        logger.debug(f"Corpse positionned at {pos[0], pos[1]} for Reporter")
                 # No need for a second phase      
                 self.first_phase = True   
             
@@ -365,24 +367,17 @@ class Board:
         # The second phase depends of the piece
         
         if self.squares[row][col].is_possible_move:
-            
+            throne_row, throne_col = ROWS // 2, COLS // 2
             if piece.__class__ == Militant or piece.__class__ == Chief or piece.__class__ == Necromobile:
-        
-                # Add a Corpse to the target square
-                self.squares[row][col].piece = Corpse()
-                logger.debug(f"Corpse positionned at {row,col} for {piece.color} {piece.name}")
-                
-            
+                # Add a Corpse to the target square, sauf si c'est le trône
+                if not (row == throne_row and col == throne_col):
+                    self.squares[row][col].piece = Corpse()
+                    logger.debug(f"Corpse positionned at {row,col} for {piece.color} {piece.name}")
             elif piece.__class__ == Diplomat:
-                
                 self.squares[row][col].piece = self.target_square_piece
                 logger.debug(f"{self.target_square_piece.color} {self.target_square_piece.name} positionned from {self.current_square_coord[0],self.current_square_coord[1]} to {row,col}")
-                
             else:
-                
                 logger.debug(f"Error in piece choice {piece} in second_phase_move")
-                
-                
             # That way, the next moment this function is activated, it will move to the first phase (next turn)                  
             self.first_phase = True           
             logger.debug("First phase of the turn (new turn)")

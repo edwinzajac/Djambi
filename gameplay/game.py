@@ -1,3 +1,8 @@
+        # Indicateur trône occupé par un cadavre
+        if self.board.is_throne_occupied_by_corpse():
+            throne_surface = self.font.render("Trône: cadavre présent", True, (200, 80, 80))
+            surface.blit(throne_surface, (WIDTH + MARGIN + 10, y))
+            y += 30
 import copy
 import pygame
 import logging
