@@ -38,9 +38,12 @@ class Game:
         self.font = pygame.font.SysFont('monospace', 20, bold=True)
         self.small_font = pygame.font.SysFont('monospace', 14)
         self.messages = []
+        self.end_turn_rect = None
         
         # History for undo
         self.history = []
+
+        self.log_message(f"Turn: {self.current_player.name}")
 
     @property
     def current_player(self):
@@ -54,6 +57,20 @@ class Game:
     def can_play_color(self, color):
         """Return True if the given color matches the current player's color."""
         return color == self.current_player.color
+
+    def can_end_turn(self):
+        """Return True if the current turn can be ended."""
+        return self.board.first_phase
+
+    def end_turn(self):
+        """End the current player's turn if allowed."""
+        if not self.can_end_turn():
+            self.log_message("Finish action before ending turn")
+            return False
+
+        self.next_player()
+        self.log_message(f"Turn: {self.current_player.name}")
+        return True
 
    
     def show_bg(self, surface):
@@ -151,17 +168,43 @@ class Game:
         # Turn Info
         turn_text = f"Turn: {self.current_player.name}"
         color_text = f"Color: {self.current_player.color}"
+        phase_text = "Phase: Move" if self.board.first_phase else "Phase: Action"
         
         turn_surface = self.font.render(turn_text, True, (255, 255, 255))
         color_surface = self.font.render(color_text, True, (255, 255, 255))
+        phase_surface = self.small_font.render(phase_text, True, (200, 200, 200))
         
         surface.blit(turn_surface, (WIDTH + MARGIN + 10, 20))
         surface.blit(color_surface, (WIDTH + MARGIN + 10, 50))
+        surface.blit(phase_surface, (WIDTH + MARGIN + 10, 75))
         
         # Undo Instruction
         undo_text = "Press Z to Undo"
         undo_surface = self.small_font.render(undo_text, True, (150, 150, 150))
-        surface.blit(undo_surface, (WIDTH + MARGIN + 10, 80))
+        surface.blit(undo_surface, (WIDTH + MARGIN + 10, 100))
+
+        if not self.can_end_turn():
+            hint_surface = self.small_font.render("Finish action to end turn", True, (160, 160, 160))
+            surface.blit(hint_surface, (WIDTH + MARGIN + 10, 120))
+
+        # End Turn button
+        button_width = SIDEBAR_WIDTH - 20
+        button_height = 40
+        button_x = WIDTH + MARGIN + 10
+        button_y = HEIGHT + MARGIN - button_height - 20
+        self.end_turn_rect = pygame.Rect(button_x, button_y, button_width, button_height)
+
+        if self.can_end_turn():
+            button_color = (70, 160, 90)
+            text_color = (255, 255, 255)
+        else:
+            button_color = (90, 90, 90)
+            text_color = (170, 170, 170)
+
+        pygame.draw.rect(surface, button_color, self.end_turn_rect, border_radius=6)
+        end_turn_text = self.font.render("End Turn", True, text_color)
+        text_rect = end_turn_text.get_rect(center=self.end_turn_rect.center)
+        surface.blit(end_turn_text, text_rect)
 
         # Logs
         y_offset = 120

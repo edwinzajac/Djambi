@@ -72,6 +72,13 @@ class Main:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     logger.info("EVENT: MOUSEBUTTONDOWN")
                     dragger.update_mouse(event.pos)
+
+                    if game.end_turn_rect and game.end_turn_rect.collidepoint(event.pos):
+                        if game.end_turn():
+                            board.clicked_piece = None
+                            board.reinitialise_moves()
+                            dragger.undrag_piece()
+                        continue
                     
                     clicked_row = (dragger.mouseY-MARGIN//2)//SQSIZE
                     clicked_col = (dragger.mouseX-MARGIN//2)//SQSIZE
@@ -125,10 +132,6 @@ class Main:
                             if board.squares[clicked_row][clicked_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, clicked_row, clicked_col)
-                                # If after the move we are back to first phase, the turn ended -> next player
-                                if board.first_phase:
-                                    game.next_player()
-                                    game.log_message(f"Turn: {game.current_player.name}")
                             else:
                                 logger.debug(f"Target ({clicked_row},{clicked_col}) not a possible move for {board.clicked_piece}")
                                 game.log_message("Invalid move")
@@ -148,10 +151,6 @@ class Main:
                             if board.squares[clicked_row][clicked_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, clicked_row, clicked_col)
-                                # If after the move we are back to first phase, the turn ended -> next player
-                                if board.first_phase:
-                                    game.next_player()
-                                    game.log_message(f"Turn: {game.current_player.name}")
                             else:
                                 logger.debug(f"Target ({clicked_row},{clicked_col}) not a possible move for {board.clicked_piece}")
                                 game.log_message("Invalid move")
@@ -184,9 +183,6 @@ class Main:
                             if board.clicked_piece and board.squares[released_row][released_col].is_possible_move:
                                 game.save_snapshot()
                                 board.move_piece(board.clicked_piece, released_row, released_col)
-                                if board.first_phase:
-                                    game.next_player()
-                                    game.log_message(f"Turn: {game.current_player.name}")
                                 # After move completes, clear the selection and possible moves
                                 board.clicked_piece = None
                                 board.reinitialise_moves()
